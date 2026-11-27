@@ -17,6 +17,14 @@
         justify-content: space-between;
     }
 
+    &__link {
+        color: currentColor;
+
+        &:hover {
+            color: var(--color-text);
+        }
+    }
+
     &__legal {
         display: flex;
         gap: var(--size-m);

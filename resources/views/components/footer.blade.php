@@ -4,7 +4,7 @@
     <div class="wrapper">
         <div class="footer__inner">
             <p>
-                &copy; {{ now()->year }}, <a href="https://oscaraleander.com/" target="_blank">Oscar Alexander</a>.
+                &copy; {{ now()->year }}, <a class="footer__link" href="https://oscaraleander.com/" target="_blank">Oscar Alexander</a>.
                 Met <span class="footer__heart">♥︎</span> gemaakt in Amersfoort.
             </p>
             <ul class="meta meta--small">
