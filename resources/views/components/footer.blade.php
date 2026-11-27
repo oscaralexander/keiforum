@@ -3,7 +3,10 @@
 <footer class="footer">
     <div class="wrapper">
         <div class="footer__inner">
-            <p>&copy; {{ now()->year }}, Keiforum. Met <span class="footer__heart">♥︎</span> gemaakt in Amersfoort.</p>
+            <p>
+                &copy; {{ now()->year }}, <a href="https://oscaraleander.com/" target="_blank">Oscar Alexander</a>.
+                Met <span class="footer__heart">♥︎</span> gemaakt in Amersfoort.
+            </p>
             <ul class="meta meta--small">
                 <li class="meta__item">
                     <a href="/privacy">Privacy</a>
