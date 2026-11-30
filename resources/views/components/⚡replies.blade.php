@@ -94,7 +94,15 @@ new class extends Component
     public function rules(): array
     {
         return [
-            'body' => 'required|string',
+            'body' => [
+                'required',
+                'string',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (trim(html_entity_decode(strip_tags($value, '<img>')), " \t\n\r\0\x0B\u{A0}") === '') {
+                        $fail(__('validation.required', ['attribute' => $attribute]));
+                    }
+                },
+            ],
         ];
     }
 

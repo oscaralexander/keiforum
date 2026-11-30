@@ -90,7 +90,7 @@ class ShowTest extends TestCase
         [$forum, $topic] = $this->createTopicWithPost();
 
         Livewire::test('pages::topic.show', ['topic' => $topic])
-            ->assertSee(__('topic/show.reply_login'));
+            ->assertSeeHtml(__('topic/show.reply_login', ['login_url' => login_url()]));
     }
 
     public function test_guest_reply_login_link_is_nofollow(): void
@@ -119,6 +119,35 @@ class ShowTest extends TestCase
             'user_id' => $user->id,
             'body' => '<p>Test reply</p>',
         ]);
+    }
+
+    public function test_reply_with_only_empty_markup_is_rejected(): void
+    {
+        [$forum, $topic] = $this->createTopicWithPost();
+        $user = User::factory()->create();
+
+        foreach (['<p></p>', '<p> </p><p><br></p>', '<p>&nbsp;</p>'] as $body) {
+            Livewire::actingAs($user)
+                ->test('replies', ['topic' => $topic])
+                ->set('body', $body)
+                ->call('submit')
+                ->assertHasErrors(['body']);
+        }
+
+        $this->assertSame(1, $topic->posts()->count());
+    }
+
+    public function test_reply_with_only_an_image_is_accepted(): void
+    {
+        [$forum, $topic] = $this->createTopicWithPost();
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test('replies', ['topic' => $topic])
+            ->set('body', '<p><img src="https://example.com/image.jpg"></p>')
+            ->call('submit')
+            ->assertHasNoErrors()
+            ->assertRedirect();
     }
 
     public function test_guest_cannot_submit_reply(): void
