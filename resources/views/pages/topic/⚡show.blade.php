@@ -180,6 +180,7 @@ new class extends Component
             ['label' => $topic->forum->name, 'href' => route('forum.show', $topic->forum)],
         ]"
         :title="$topic->title"
+        :title-href="$topic->url()"
     >
         <x-slot:meta>
             <div class="headerMeta__item">

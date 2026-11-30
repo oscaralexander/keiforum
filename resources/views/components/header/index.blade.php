@@ -8,6 +8,7 @@
     'intro' => null,
     'path' => null,
     'title' => null,
+    'titleHref' => null,
 ])
 
 @php
@@ -41,7 +42,13 @@
                     </div>
                 @endif
                 <div class="header__titleIntro">
-                    <h1>{{ $title }}</h1>
+                    <h1>
+                        @if ($titleHref)
+                            <a class="header__titleLink" href="{{ $titleHref }}" wire:navigate>{{ $title }}</a>
+                        @else
+                            {{ $title }}
+                        @endif
+                    </h1>
                     @if (!empty($intro))
                         <p class="header__intro">{!! $intro !!}</p>
                     @endif

@@ -61,6 +61,16 @@ class CanonicalUrlTest extends TestCase
             ->assertSee($this->canonicalTag($topicUrl.'?p=2'), false);
     }
 
+    public function test_paginated_topic_page_title_links_to_first_page(): void
+    {
+        [$forum, $topic] = $this->createTopicWithPosts(Post::PAGINATE_COUNT + 1);
+        $topicUrl = route('topic.show', [$forum, $topic, $topic->slug]);
+
+        $this->get($topicUrl.'?p=2')
+            ->assertOk()
+            ->assertSee('<a class="header__titleLink" href="'.e($topicUrl).'" wire:navigate>', false);
+    }
+
     public function test_forum_page_drops_first_page_and_other_query_parameters(): void
     {
         $forum = Forum::factory()->create();

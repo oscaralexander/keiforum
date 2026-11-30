@@ -49,6 +49,14 @@
         margin-bottom: var(--size-s);
     }
 
+    &__titleLink {
+        &,
+        &:hover {
+            color: inherit;
+            text-decoration: none;
+        }
+    }
+
     &__titleIntro {
         display: flex;
         flex-direction: column;
