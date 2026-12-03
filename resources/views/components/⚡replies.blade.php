@@ -43,6 +43,7 @@ new class extends Component
         }
 
         $paginator = $this->topic->posts()
+            ->oldest('id')
             ->with(['likes.user', 'user.area'])
             ->withCount('likes')
             ->withTrashed()

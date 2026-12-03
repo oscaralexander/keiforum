@@ -33,6 +33,7 @@ new class extends Component
     public function posts(): LengthAwarePaginator
     {
         $paginator = $this->topic->posts()
+            ->oldest('id')
             ->with(['likes.user', 'user.area'])
             ->withCount('likes')
             ->withTrashed()

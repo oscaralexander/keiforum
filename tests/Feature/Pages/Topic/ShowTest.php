@@ -75,6 +75,38 @@ class ShowTest extends TestCase
             ->assertSeeLivewire('post');
     }
 
+    public function test_post_query_opens_the_page_holding_that_post(): void
+    {
+        [$forum, $topic] = $this->createTopicWithPost();
+        Post::factory()->count(Post::PAGINATE_COUNT)->create(['topic_id' => $topic->id]);
+        $latestPost = $topic->posts()->latest('id')->first();
+
+        Livewire::withQueryParams(['post' => $latestPost->id])
+            ->test('pages::topic.show', ['topic' => $topic])
+            ->assertSet('paginators.p', 2);
+    }
+
+    public function test_post_query_counts_deleted_posts_when_finding_the_page(): void
+    {
+        [$forum, $topic] = $this->createTopicWithPost();
+        Post::factory()->count(Post::PAGINATE_COUNT - 1)->create(['topic_id' => $topic->id])->first()->delete();
+        $latestPost = Post::factory()->create(['topic_id' => $topic->id]);
+
+        Livewire::withQueryParams(['post' => $latestPost->id])
+            ->test('pages::topic.show', ['topic' => $topic])
+            ->assertSet('paginators.p', 2)
+            ->assertSee($latestPost->user->username);
+    }
+
+    public function test_post_query_ignores_posts_from_other_topics(): void
+    {
+        [$forum, $topic] = $this->createTopicWithPost();
+        Post::factory()->count(Post::PAGINATE_COUNT)->create(['topic_id' => $topic->id]);
+        $otherPost = Post::factory()->create();
+
+        $this->assertNull($topic->pageOfPost($otherPost->id));
+    }
+
     public function test_topic_show_reply_form_visible_when_authenticated(): void
     {
         [$forum, $topic] = $this->createTopicWithPost();

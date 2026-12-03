@@ -106,11 +106,11 @@ class Topic extends Model
      */
     public function pageOfPost(int $postId): ?int
     {
-        if (! $this->posts()->whereKey($postId)->exists()) {
+        if (! $this->posts()->withTrashed()->whereKey($postId)->exists()) {
             return null;
         }
 
-        $position = $this->posts()->where('id', '<=', $postId)->count();
+        $position = $this->posts()->withTrashed()->where('id', '<=', $postId)->count();
 
         return (int) ceil($position / Post::PAGINATE_COUNT);
     }
