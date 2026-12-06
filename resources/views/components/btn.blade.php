@@ -55,4 +55,7 @@
     @if ($icon && $iconEnd)
         <x-icon :icon="$icon" />
     @endif
+    @if ($submit && !$href)
+        <x-icon class="btn__spinner" icon="loader-circle" aria-hidden="true" />
+    @endif
 </{{ $tag }}>
