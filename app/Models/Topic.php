@@ -35,6 +35,18 @@ class Topic extends Model
 
     protected $with = ['user'];
 
+    /**
+     * Only topics in the marketplace forum carry an ad type.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Topic $topic): void {
+            if ((int) $topic->forum_id !== Forum::MARKETPLACE_ID) {
+                $topic->ad_type = null;
+            }
+        });
+    }
+
     public function postUsers(): Collection
     {
         return $this->posts

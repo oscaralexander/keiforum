@@ -90,7 +90,7 @@ new class extends Component
             'body' => ['required'],
         ];
 
-        if ($this->forum && $this->forum->is_marketplace) {
+        if ($this->forum_id === Forum::MARKETPLACE_ID) {
             $rules['ad_type'] = ['nullable', Rule::enum(AdType::class)];
         }
 
@@ -121,7 +121,7 @@ new class extends Component
         $topic = Topic::create([
             'forum_id' => $this->forum_id,
             'user_id' => auth()->id(),
-            'ad_type' => $this->ad_type,
+            'ad_type' => $this->forum_id === Forum::MARKETPLACE_ID ? $this->ad_type : null,
             'title' => $this->title,
         ]);
 

@@ -15,6 +15,8 @@ class Forum extends Model
 {
     use HasFactory;
 
+    public const MARKETPLACE_ID = 2;
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -59,7 +61,7 @@ class Forum extends Model
     public function isMarketplace(): Attribute
     {
         return new Attribute(
-            get: fn () => $this->id === 2,
+            get: fn () => $this->id === self::MARKETPLACE_ID,
         );
     }
 

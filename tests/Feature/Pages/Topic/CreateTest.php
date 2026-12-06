@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Pages\Topic;
 
+use App\Enums\AdType;
 use App\Models\Forum;
 use App\Models\Topic;
 use App\Models\User;
@@ -128,5 +129,76 @@ class CreateTest extends TestCase
                 e(__('topic/create.tips.items.0.title')),
                 e(__('topic/create.tips.items.3.title')),
             ], false);
+    }
+
+    protected function marketplaceForum(): Forum
+    {
+        return Forum::query()->find(Forum::MARKETPLACE_ID) ?? Forum::factory()->create(['id' => Forum::MARKETPLACE_ID]);
+    }
+
+    public function test_ad_type_is_dropped_when_switching_away_from_the_marketplace(): void
+    {
+        $this->marketplaceForum();
+        $otherForum = Forum::factory()->create();
+
+        Livewire::actingAs(User::factory()->create())
+            ->test('pages::topic.create', ['forum' => null])
+            ->set('forum_id', Forum::MARKETPLACE_ID)
+            ->set('ad_type', AdType::OFFERED->value)
+            ->set('forum_id', $otherForum->id)
+            ->set('title', 'Geen advertentie')
+            ->set('body', '<p>Hallo</p>')
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas(Topic::class, ['forum_id' => $otherForum->id, 'title' => 'Geen advertentie', 'ad_type' => null]);
+    }
+
+    public function test_ad_type_is_dropped_when_leaving_the_marketplace_create_page(): void
+    {
+        $marketplace = $this->marketplaceForum();
+        $otherForum = Forum::factory()->create();
+
+        Livewire::actingAs(User::factory()->create())
+            ->test('pages::topic.create', ['forum' => $marketplace])
+            ->assertSet('ad_type', AdType::OFFERED)
+            ->set('forum_id', $otherForum->id)
+            ->set('title', 'Toch geen advertentie')
+            ->set('body', '<p>Hallo</p>')
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas(Topic::class, ['forum_id' => $otherForum->id, 'title' => 'Toch geen advertentie', 'ad_type' => null]);
+    }
+
+    public function test_marketplace_topic_keeps_its_ad_type(): void
+    {
+        $this->marketplaceForum();
+
+        Livewire::actingAs(User::factory()->create())
+            ->test('pages::topic.create', ['forum' => null])
+            ->set('forum_id', Forum::MARKETPLACE_ID)
+            ->set('ad_type', AdType::OFFERED->value)
+            ->set('title', 'Te koop')
+            ->set('body', '<p>Hallo</p>')
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas(Topic::class, ['forum_id' => Forum::MARKETPLACE_ID, 'title' => 'Te koop', 'ad_type' => AdType::OFFERED->value]);
+    }
+
+    public function test_topics_outside_the_marketplace_never_store_an_ad_type(): void
+    {
+        $marketplace = $this->marketplaceForum();
+        $otherForum = Forum::factory()->create();
+
+        $topic = Topic::factory()->for($otherForum)->create(['ad_type' => AdType::OFFERED]);
+        $this->assertNull($topic->fresh()->ad_type);
+
+        $ad = Topic::factory()->for($marketplace)->create(['ad_type' => AdType::OFFERED]);
+        $this->assertSame(AdType::OFFERED, $ad->fresh()->ad_type);
+
+        $ad->update(['forum_id' => $otherForum->id]);
+        $this->assertNull($ad->fresh()->ad_type);
     }
 }
